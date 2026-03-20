@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loi des Grands Nombres - Groupes Sanguins</title>
+    <style>
+        body { font-family: sans-serif; display: flex; height: 100vh; margin: 0; background: #f4f4f9; }
+        
+        /* Côté Gauche : Contrôles */
+        #controls { width: 35%; padding: 20px; border-right: 2px solid #ddd; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+        button { padding: 10px; cursor: pointer; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; transition: 0.2s; }
+        button:hover { background: #e0e0e0; }
+        .reset { background: #ffcccc; margin-top: 10px; }
+        #log { background: white; padding: 10px; border: 1px solid #ddd; height: 200px; overflow-y: auto; font-family: monospace; }
+
+        /* Côté Droit : Visualisation */
+        #display { width: 65%; padding: 20px; display: flex; flex-direction: column; gap: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #bbb; padding: 12px; text-align: center; width: 20%; }
+        th { background: #eee; }
+        .title { font-weight: bold; font-size: 1.2em; margin-bottom: 10px; color: #333; }
+        .highlight { color: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="controls">
+    <h2>Simulation</h2>
+    <p>Nombre total de tirages : <span id="total-count" class="highlight">0</span></p>
+    <button onclick="simuler(1)">Tirer 1 personne</button>
+    <button onclick="simuler(10)">Tirer 10 personnes</button>
+    <button onclick="simuler(100)">Tirer 100 personnes</button>
+    <button onclick="simuler(1000)">Tirer 1000 personnes</button>
+    <button class="reset" onclick="reset()">Réinitialiser</button>
+    
+    <div class="title">Historique (Tirages < 100)</div>
+    <div id="log"></div>
+</div>
+
+<div id="display">
+    <div>
+        <div class="title">Fréquences Observées (%)</div>
+        <table id="table-frequence">
+            <tr> <th>Rh \ Grp</th> <th>A</th> <th>B</th> <th>AB</th> <th>O</th> </tr>
+            <tr> <th>Rh+</th> <td id="f-Ap">0</td> <td id="f-Bp">0</td> <td id="f-ABp">0</td> <td id="f-Op">0</td> </tr>
+            <tr> <th>Rh-</th> <td id="f-Am">0</td> <td id="f-Bm">0</td> <td id="f-ABm">0</td> <td id="f-Om">0</td> </tr>
+        </table>
+    </div>
+
+    <div>
+        <div class="title">Probabilités Théoriques (France)</div>
+        <table>
+            <tr> <th>Rh \ Grp</th> <th>A</th> <th>B</th> <th>AB</th> <th>O</th> </tr>
+            <tr> <th>Rh+</th> <td>38%</td> <td>8%</td> <td>3%</td> <td>36%</td> </tr>
+            <tr> <th>Rh-</th> <td>7%</td> <td>1%</td> <td>1%</td> <td>6%</td> </tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    const probas = {
+        "Ap": 0.38, "Am": 0.07, "Bp": 0.08, "Bm": 0.01,
+        "ABp": 0.03, "ABm": 0.01, "Op": 0.36, "Om": 0.06
+    };
+
+    let counts = { "Ap": 0, "Am": 0, "Bp": 0, "Bm": 0, "ABp": 0, "ABm": 0, "Op": 0, "Om": 0 };
+    let total = 0;
+
+    function simuler(n) {
+        for (let i = 0; i < n; i++) {
+            let rand = Math.random();
+            let cumul = 0;
+            for (let groupe in probas) {
+                cumul += probas[groupe];
+                if (rand < cumul) {
+                    counts[groupe]++;
+                    total++;
+                    if (n <= 10) logResult(groupe);
+                    break;
+                }
+            }
+        }
+        updateDisplay();
+    }
+
+    function logResult(groupe) {
+        const log = document.getElementById('log');
+        const labels = { "Ap": "A+", "Am": "A-", "Bp": "B+", "Bm": "B-", "ABp": "AB+", "ABm": "AB-", "Op": "O+", "Om": "O-" };
+        log.innerHTML = `Tirage : <b>${labels[groupe]}</b><br>` + log.innerHTML;
+    }
+
+    function updateDisplay() {
+        document.getElementById('total-count').innerText = total;
+        for (let groupe in counts) {
+            let freq = total === 0 ? 0 : ((counts[groupe] / total) * 100).toFixed(1);
+            document.getElementById(`f-${groupe}`).innerText = freq + "%";
+        }
+    }
+
+    function reset() {
+        counts = { "Ap": 0, "Am": 0, "Bp": 0, "Bm": 0, "ABp": 0, "ABm": 0, "Op": 0, "Om": 0 };
+        total = 0;
+        document.getElementById('log').innerHTML = "";
+        updateDisplay();
+    }
+</script>
+
+</body>
+</html>
